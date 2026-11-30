@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>แดนเร้นภพ — VeilRealm (v0.5.0)</title>
+
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🕯️</text></svg>" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;600;700;800&display=swap" rel="stylesheet" />
+
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <style>
+    body {
+      font-family: 'Prompt', system-ui, -apple-system, sans-serif;
+    }
+  </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen antialiased selection:bg-amber-500/30">
+  <div id="app"></div>
+
+  <!-- 1. ฐานข้อมูลและระบบหลัก -->
+  <script src="js/config.js"></script>
+  <script src="js/masters_db.js"></script>
+  <script src="js/barami_v5.js"></script>
+  <script src="js/meta_progression.js"></script>
+  <script src="js/spirits_db.js"></script>
+  <script src="js/state_and_audio.js"></script>
+  <script src="js/save_slots.js"></script>
+  <script src="js/stat_points.js"></script>
+  <script src="js/yantra_vow_inherit.js"></script>
+  <script src="js/map_and_events.js"></script>
+  <script src="js/map_and_manuals.js"></script>
+  <script src="js/battle.js"></script>
+
+  <!-- 2. ระบบหน้าจอ UI แยกโมดูล (5 ไฟล์ใน js/ui/) -->
+  <script src="js/ui/ui_core.js"></script>
+  <script src="js/ui/ui_wiki.js"></script>
+  <script src="js/ui/ui_title_master.js"></script>
+  <script src="js/ui/ui_map_team.js"></script>
+  <script src="js/ui/ui_battle.js"></script>
+
+  <!-- 3. ตัวเช็กไฟล์อัตโนมัติ (กันหน้าจอโล่ง) -->
+  <script>
+    window.addEventListener('load', () => {
+      const app = document.getElementById('app');
+      if (!app || app.innerHTML.trim() !== '') return;
+
+      const missing = [];
+      if (typeof SPIRIT_USERS === 'undefined') missing.push('js/config.js');
+      if (typeof MASTERS_DB === 'undefined') missing.push('js/masters_db.js');
+      if (typeof BARAMI_V5_EXTRAS === 'undefined') missing.push('js/barami_v5.js');
+      if (typeof MetaEngine === 'undefined') missing.push('js/meta_progression.js');
+      if (typeof SPIRITS_DB === 'undefined') missing.push('js/spirits_db.js');
+      if (typeof GameState === 'undefined') missing.push('js/state_and_audio.js');
+      if (typeof BattleSpeed === 'undefined') missing.push('js/save_slots.js');
+      if (typeof StatPointSystem === 'undefined') missing.push('js/stat_points.js');
+      if (typeof YantraEngine === 'undefined') missing.push('js/yantra_vow_inherit.js');
+      if (typeof MapEngine === 'undefined') missing.push('js/map_and_events.js');
+      if (typeof SecretManualShop === 'undefined') missing.push('js/map_and_manuals.js');
+      if (typeof BattleEngine === 'undefined') missing.push('js/battle.js');
+      if (typeof UI === 'undefined') {
+        missing.push('js/ui/ui_core.js');
+      } else {
+        if (typeof UI.renderTitleScreen !== 'function') missing.push('js/ui/ui_title_master.js');
+        if (typeof UI.renderMapScreen !== 'function') missing.push('js/ui/ui_map_team.js');
+        if (typeof UI.renderBattleScreen !== 'function') missing.push('js/ui/ui_battle.js');
+        if (typeof UI.openWikiModal !== 'function') missing.push('js/ui/ui_wiki.js');
+      }
+
+      if (missing.length > 0) {
+        app.innerHTML = `
+          <div class="min-h-screen flex items-center justify-center p-6">
+            <div class="max-w-lg w-full bg-slate-900 border border-rose-500/60 rounded-2xl p-6 space-y-3 shadow-2xl">
+              <h2 class="text-lg font-bold text-rose-400">⚠️ โหลดไฟล์เกมไม่ครบ</h2>
+              <p class="text-xs text-slate-300">กรุณาเช็กไฟล์ต่อไปนี้ว่ามีโค้ดและกดบันทึก (Ctrl+S) แล้ว:</p>
+              <ul class="list-disc pl-5 text-xs text-amber-300 space-y-1 font-mono">
+                ${missing.map(f => `<li>${f}</li>`).join('')}
+              </ul>
+            </div>
+          </div>
+        `;
+      } else {
+        UI.injectFxStyles();
+        UI.renderTitleScreen();
+      }
+    });
+  </script>
+</body>
+</html>
